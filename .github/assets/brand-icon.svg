@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title description">
+  <title id="title">Email persistence</title>
+  <desc id="description">An email envelope within a PostgreSQL database cylinder.</desc>
+  <rect width="256" height="256" rx="40" fill="#F8FAFC"/>
+  <g fill="none" stroke="#0F172A" stroke-linecap="round" stroke-linejoin="round" stroke-width="9">
+    <ellipse cx="128" cy="58" rx="74" ry="26"/>
+    <path d="M54 58v130c0 15 33 27 74 27s74-12 74-27V58"/>
+    <path d="M54 102c0 15 33 27 74 27s74-12 74-27m-148 45c0 15 33 27 74 27s74-12 74-27"/>
+    <path d="m94 129 34 25 34-25" stroke="#0D9488"/>
+  </g>
+</svg>

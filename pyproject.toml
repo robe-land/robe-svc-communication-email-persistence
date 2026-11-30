@@ -9,6 +9,7 @@ description = "Transactional PostgreSQL persistence for retrieved email"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115,<1",
+    "google-cloud-pubsub>=2.30,<3",
     "psycopg[binary]>=3.2,<4",
     "rfc8785>=0.1.4,<1",
     "uvicorn>=0.30,<1",
@@ -23,6 +24,10 @@ test = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests/unit"]
+markers = ["integration: requires isolated PostgreSQL 17 credentials"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+robe_svc_communication_email_persistence = ["migrations/*.sql"]

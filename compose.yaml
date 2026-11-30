@@ -1,0 +1,95 @@
+name: robe-email-persistence
+
+services:
+  email-persistence-migrate:
+    build: .
+    command: ["python", "-m", "robe_svc_communication_email_persistence.migrate"]
+    environment:
+      DATABASE_MIGRATION_HOST: postgres
+      DATABASE_MIGRATION_PORT: "5432"
+      DATABASE_MIGRATION_NAME: robe_events
+      DATABASE_MIGRATION_USER: robe_admin
+      DATABASE_MIGRATION_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?Set POSTGRES_ADMIN_PASSWORD}
+      DATABASE_APP_PASSWORD: ${EMAIL_PERSISTENCE_APP_PASSWORD:?Set EMAIL_PERSISTENCE_APP_PASSWORD}
+      DATABASE_ERASURE_PASSWORD: ${DATABASE_ERASURE_PASSWORD:?Set DATABASE_ERASURE_PASSWORD}
+    networks:
+      - event-platform-dev
+    restart: "no"
+
+  email-persistence-provision:
+    build: .
+    command: ["python", "-m", "robe_svc_communication_email_persistence.provision_resources"]
+    environment:
+      PUBSUB_EMULATOR_HOST: pubsub:8085
+      PUBSUB_PROJECT_ID: robe-gmail-private
+      EMAIL_RETRIEVED_SUBSCRIPTION_ID: communication-email-persistence-v2
+    networks:
+      - email-private
+    restart: "no"
+
+  email-persistence-erasure:
+    profiles: ["admin"]
+    build: .
+    command: ["python", "-m", "robe_svc_communication_email_persistence.erase_generation"]
+    environment:
+      DATABASE_ERASURE_HOST: postgres
+      DATABASE_ERASURE_PORT: "5432"
+      DATABASE_ERASURE_NAME: robe_events
+      DATABASE_ERASURE_USER: email_persistence_erasure
+      DATABASE_ERASURE_PASSWORD: ${DATABASE_ERASURE_PASSWORD:?Set DATABASE_ERASURE_PASSWORD}
+    networks:
+      - event-platform-dev
+    stdin_open: true
+
+  email-persistence-test:
+    profiles: ["test"]
+    build:
+      context: .
+      dockerfile: Dockerfile.test
+    environment:
+      DATABASE_MIGRATION_HOST: postgres
+      DATABASE_MIGRATION_PORT: "5432"
+      DATABASE_MIGRATION_NAME: robe_events
+      DATABASE_MIGRATION_USER: robe_admin
+      DATABASE_MIGRATION_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?Set POSTGRES_ADMIN_PASSWORD}
+      DATABASE_APP_PASSWORD: ${EMAIL_PERSISTENCE_APP_PASSWORD:?Set EMAIL_PERSISTENCE_APP_PASSWORD}
+      DATABASE_ERASURE_PASSWORD: ${DATABASE_ERASURE_PASSWORD:?Set DATABASE_ERASURE_PASSWORD}
+      DATABASE_HOST: postgres
+      DATABASE_PORT: "5432"
+      DATABASE_NAME: robe_events
+      DATABASE_USER: email_persistence_app
+      DATABASE_PASSWORD: ${EMAIL_PERSISTENCE_APP_PASSWORD:?Set EMAIL_PERSISTENCE_APP_PASSWORD}
+      DATABASE_ERASURE_HOST: postgres
+      DATABASE_ERASURE_PORT: "5432"
+      DATABASE_ERASURE_NAME: robe_events
+      DATABASE_ERASURE_USER: email_persistence_erasure
+    networks:
+      - event-platform-dev
+
+  email-persistence:
+    build: .
+    environment:
+      DATABASE_HOST: postgres
+      DATABASE_PORT: "5432"
+      DATABASE_NAME: robe_events
+      DATABASE_USER: email_persistence_app
+      DATABASE_PASSWORD: ${EMAIL_PERSISTENCE_APP_PASSWORD:?Set EMAIL_PERSISTENCE_APP_PASSWORD}
+      PUBSUB_EMULATOR_HOST: pubsub:8085
+      PUBSUB_PROJECT_ID: robe-gmail-private
+      EMAIL_RETRIEVED_SUBSCRIPTION_ID: communication-email-persistence-v2
+    depends_on:
+      email-persistence-migrate:
+        condition: service_completed_successfully
+      email-persistence-provision:
+        condition: service_completed_successfully
+    networks:
+      - email-private
+      - event-platform-dev
+
+networks:
+  email-private:
+    external: true
+    name: robe-email-private
+  event-platform-dev:
+    external: true
+    name: robe-event-platform-dev

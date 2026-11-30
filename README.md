@@ -1,5 +1,20 @@
 # Robe Service: Communication Email Persistence
 
+<p align="center">
+  <img src=".github/assets/brand-banner.svg" alt="Email persistence - a shared service for transactional persistence of normalized email events" width="100%" />
+</p>
+
+<p align="center">
+  <img src=".github/assets/brand-icon.svg" alt="" width="34" height="34" />
+  <strong>Shared Services</strong>
+</p>
+
+[![License](https://img.shields.io/github/license/robe-land/robe-svc-communication-email-persistence)](LICENSE)
+[![CI](https://github.com/robe-land/robe-svc-communication-email-persistence/actions/workflows/ci.yml/badge.svg)](https://github.com/robe-land/robe-svc-communication-email-persistence/actions/workflows/ci.yml)
+[![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-0D9488)](pyproject.toml)
+[![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-0D9488)](pyproject.toml)
+[![Pub/Sub](https://img.shields.io/badge/Pub%2FSub-Google%20Cloud-0D9488)](pyproject.toml)
+
 This independently deployable service consumes normalized
 `communication.email.retrieved` events and persists email content in a
 service-owned PostgreSQL 17 schema.
@@ -9,6 +24,10 @@ are sensitive data. Automated tests use synthetic content only. Live Gmail
 acceptance is an explicit opt-in operation and must use the dedicated
 `robe-email-private` broker plus the service-owned schema and least-privilege
 database roles. Never log email content, credentials, or provider identifiers.
+
+**Explore:** [Implementation](src/) · [Migrations](src/robe_svc_communication_email_persistence/migrations/) · [Unit tests](tests/unit/) · [Ownership and deployment](#ownership-and-deployment) · [Local integration and acceptance](#local-integration-and-acceptance)
+
+**Related repositories:** [Gmail retrieval service](https://github.com/robe-land/robe-svc-communication-email-gmail) · [Event platform](https://github.com/robe-land/robe-platform-event) · [Relational database design guidance](https://github.com/robe-land/robe-engineer/tree/develop/skills/adopted/relational-database-design) · [Branding guide](https://github.com/robe-land/.github/tree/main/branding)
 
 ## Development
 

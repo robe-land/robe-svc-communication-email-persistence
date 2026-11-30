@@ -17,6 +17,13 @@
   "required_ci": [
     "Unit tests"
   ],
+  "branch_protection": {
+    "branches": {
+      "develop": [
+        "Unit tests"
+      ]
+    }
+  },
   "required_review": false,
   "special_authorization": [
     "database",
